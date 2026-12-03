@@ -2,7 +2,7 @@ name: Mirror RBFBL Weekly Excel Tracker
 
 on:
   schedule:
-    - cron: '0 14 * * *'
+    - cron: '0 12 * * *'
       timezone: 'America/New_York'
   workflow_dispatch:
 
