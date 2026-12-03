@@ -48,7 +48,8 @@ jobs:
           sheets = [
               'ROSTERS',
               'TRACKER',
-              'Last30ALL'
+              'Last30ALL',
+              'Stats'
           ]
 
           os.makedirs('csv', exist_ok=True)
