@@ -49,7 +49,8 @@ jobs:
               'ROSTERS',
               'TRACKER',
               'Last30ALL',
-              'Stats'
+              'Stats',
+              'Sched'
           ]
 
           os.makedirs('csv', exist_ok=True)
