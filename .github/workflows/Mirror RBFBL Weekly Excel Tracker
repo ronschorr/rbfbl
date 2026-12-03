@@ -1,0 +1,42 @@
+name: Mirror RBFBL Weekly Excel Tracker
+
+on:
+  schedule:
+    - cron: '0 14 * * 1'
+      timezone: 'America/New_York'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download Excel tracker
+        run: |
+          curl --fail --location --retry 3 \
+            --connect-timeout 30 --max-time 300 \
+            "https://rbfbl.altervista.org/RBFBL%20LIVE%20TRACKER.xlsm" \
+            -o "RBFBL LIVE TRACKER.xlsm.tmp"
+
+          test -s "RBFBL LIVE TRACKER.xlsm.tmp"
+          mv "RBFBL LIVE TRACKER.xlsm.tmp" "RBFBL LIVE TRACKER.xlsm"
+          git add "RBFBL LIVE TRACKER.xlsm"
+
+      - name: Commit and publish
+        run: |
+          git config user.name "RBFBL Mirror"
+          git config user.email "actions@users.noreply.github.com"
+
+          if git diff --cached --quiet; then
+            echo "No changes detected"
+          else
+            git commit -m "Update weekly Excel tracker"
+            git pull --rebase origin main
+            git push
+          fi
