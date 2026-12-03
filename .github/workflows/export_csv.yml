@@ -1,0 +1,81 @@
+name: Export Excel Worksheets to CSV
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'RBFBL LIVE TRACKER.xlsm'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  export-csv:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Excel reader
+        run: pip install openpyxl
+
+      - name: Export selected worksheets
+        run: |
+          python <<'PYTHON'
+          import openpyxl
+          import csv
+          import os
+
+          workbook = openpyxl.load_workbook(
+              'RBFBL LIVE TRACKER.xlsm',
+              read_only=True,
+              data_only=True
+          )
+
+          sheets = [
+              'ROSTERS',
+              'TRACKER',
+              'Last30ALL'
+          ]
+
+          os.makedirs('csv', exist_ok=True)
+
+          for sheet in sheets:
+              worksheet = workbook[sheet]
+
+              with open(
+                  f'csv/{sheet}.csv',
+                  'w',
+                  newline='',
+                  encoding='utf-8'
+              ) as output:
+                  writer = csv.writer(output)
+                  writer.writerows(
+                      worksheet.iter_rows(values_only=True)
+                  )
+
+              print(f'Exported {sheet}.csv')
+
+          workbook.close()
+          PYTHON
+
+      - name: Commit CSV files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add csv/
+
+          if git diff --cached --quiet; then
+            echo "No changes to CSV files"
+          else
+            git commit -m "Update RBFBL CSV data"
+            git push
+          fi
